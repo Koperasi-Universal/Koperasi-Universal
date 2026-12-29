@@ -60,6 +60,33 @@
       button:active { transform: scale(0.95); filter: brightness(0.85); }
     #busyOverlay { display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.45); align-items:center; justify-content:center; }
     #busyOverlay div { background:#fff; color:#0f172a; padding:16px 24px; border-radius:10px; font-weight:600; }
+    @media (max-width: 600px) {
+      header { padding: 8px 12px; gap: 8px; }
+      .brand img { height: 40px; width: 40px; }
+      .brand h1 { font-size: 1.05rem; }
+      .brand p { font-size: 0.72rem; }
+      .container { margin: 12px auto; padding: 0 10px; }
+      .toolbar > * { flex: 1 1 100% !important; min-width: 0; }
+      .toolbar input, .toolbar select { flex: 1 1 100% !important; width: 100%; min-width: 0; }
+      .modal-box > h2 { overflow-wrap: anywhere; }
+      .toolbar > div:first-child { flex-wrap: wrap; min-width: 0 !important; }
+      input, select, textarea { font-size: 16px !important; }
+      button[onclick="setGrid('g4')"] { display: none; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .grid.g1 { grid-template-columns: minmax(0, 1fr); }
+      .grid.g2, .grid.g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid:not(.g1) .card img { height: 130px; }
+      .card-body { padding: 8px; overflow-wrap: anywhere; }
+      .card-actions { flex-wrap: wrap; }
+      .modal { padding: 8px; }
+      .modal-box { padding: 16px 12px; max-height: 92vh; max-height: 92dvh; }
+      .modal-box h2 { font-size: 1.15rem; padding-right: 36px; }
+      .btn, button { min-height: 40px; }
+      .close-x { width: 40px; height: 40px; }
+      #postPhotoList { grid-template-columns: repeat(2, 1fr) !important; }
+      #postPhotoList .btn { font-size: 0.85rem !important; }
+      .table-wrap table, #adminProductList { font-size: 0.78rem; }
+    }
   </style>
 </head>
 <body>
@@ -260,7 +287,7 @@
 </div>
 <div id="busyOverlay" role="status"><div>⏳ Sudah diklik, sedang diproses…</div></div>
 <script>
-  const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbzRrLN7u9BZXC17cMOQJfmcm7F9VKL-UqU5wH1ZkvBB5NeK9kBqUWmqBRdAZ4_IpI7ncg/exec";
+  const DEFAULT_API_URL = "";
   const urlParams = new URLSearchParams(window.location.search);
   let API_URL = urlParams.get("api") || localStorage.getItem("koperasi_api_url") || DEFAULT_API_URL;
   if (urlParams.get("api")) localStorage.setItem("koperasi_api_url", urlParams.get("api"));

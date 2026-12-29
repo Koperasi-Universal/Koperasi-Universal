@@ -293,7 +293,7 @@
 </div>
 <div id="busyOverlay" role="status"><div>⏳ Sudah diklik, sedang diproses…</div></div>
 <script>
-  const DEFAULT_API_URL = "";
+  const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbzRrLN7u9BZXC17cMOQJfmcm7F9VKL-UqU5wH1ZkvBB5NeK9kBqUWmqBRdAZ4_IpI7ncg/exec";
   const urlParams = new URLSearchParams(window.location.search);
   let API_URL = urlParams.get("api") || localStorage.getItem("koperasi_api_url") || DEFAULT_API_URL;
   if (urlParams.get("api")) localStorage.setItem("koperasi_api_url", urlParams.get("api"));

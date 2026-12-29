@@ -75,7 +75,7 @@
   <div class="header-actions">
     <a id="regFormBtn" href="#" target="_blank" class="btn btn-outline hidden">Daftar Anggota</a>
     <button class="btn btn-primary" onclick="openModal('postModal')">+ Pasang Iklan</button>
-    <button class="btn btn-outline" onclick="openModal('adminModal')">Admin</button>
+    <button id="adminBtn" class="btn btn-outline" style="display:none;" onclick="openModal('adminModal')">Admin</button>
     <button class="btn btn-outline btn-sm" title="Pengaturan Koneksi Database" onclick="openModal('setupModal')">⚙️</button>
   </div>
 </header>
@@ -241,6 +241,13 @@
         <table>
           <thead><tr><th>ID</th><th>Nama</th><th>PIN</th><th>Status</th><th>Aksi</th></tr></thead>
           <tbody id="adminMemberList"></tbody>
+        </table>
+      </div>
+      <h3 style="color:var(--primary); margin-bottom:6px;">Kelola Produk</h3>
+      <div style="overflow-x:auto;">
+        <table style="width:100%; font-size:0.85rem; text-align:left;">
+          <thead><tr><th>Produk</th><th>Penjual</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody id="adminProductList"></tbody>
         </table>
       </div>
     </div>
@@ -623,7 +630,51 @@
     document.getElementById("adminLoginBox").classList.add("hidden");
     document.getElementById("adminPanelBox").classList.remove("hidden");
     renderAdminMembers(res.members || []);
+    await loadAdminProducts();
   }
+
+  async function loadAdminProducts() {
+    const res = await apiPost({ action: "adminProducts", pin: adminPinSession });
+    if (!res.ok) return alert(res.message);
+    const body = document.getElementById("adminProductList");
+    body.innerHTML = "";
+    res.products.forEach(p => {
+      const row = body.insertRow();
+      [p.name, p.seller, p.status].forEach(text => row.insertCell().textContent = text);
+      const cell = row.insertCell();
+      const status = String(p.status).toLowerCase();
+      const addButton = (text, cls, action) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn btn-sm " + cls;
+        btn.style.margin = "2px";
+        btn.textContent = text;
+        btn.onclick = () => adminProductAct(action, p);
+        cell.appendChild(btn);
+      };
+      if (status !== "approved") addButton("Pulihkan", "btn-outline", "restore");
+      if (status !== "deleted") addButton("Hapus", "btn-danger", "delete");
+    });
+  }
+
+  async function adminProductAct(action, p) {
+    if (action === "delete" && !confirm("Hapus produk \"" + p.name + "\"?")) return;
+    const res = await apiPost({ action, pin: adminPinSession, id: p.id });
+    alert(res.message);
+    if (res.ok) { loadAdminProducts(); loadCatalog(); }
+  }
+
+  // Tombol Admin muncul setelah logo diklik 5x (maks. jeda 1,5 detik antar klik)
+  let logoClicks = 0;
+  let logoTimer;
+  document.querySelector(".brand").addEventListener("click", () => {
+    clearTimeout(logoTimer);
+    logoTimer = setTimeout(() => logoClicks = 0, 1500);
+    if (++logoClicks === 5) {
+      document.getElementById("adminBtn").style.display = "";
+      logoClicks = 0;
+    }
+  });
 
   function renderAdminMembers(members) {
     document.getElementById("adminMemberList").innerHTML = members.map(m =>
